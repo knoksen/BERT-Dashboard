@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "main": "electron/main.js",
+  "main": "electron/main.cjs",
   "author": "knoksen",
   "description": "Production-ready React + Vite PWA with multiple AI assistant workflows",
   "scripts": {
@@ -20,11 +20,13 @@
     "type-check": "tsc --noEmit",
     "bundle:zip": "rm -f dist.zip 2>NUL || true && zip -r dist.zip dist",
     "install:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/install.ps1",
-    "electron:dev": "npm run build && electron .",
-    "electron:build": "npm run build && electron-builder",
-    "electron:build:win": "npm run build && electron-builder --win",
-    "electron:build:portable": "npm run build && electron-builder --win portable",
-    "postinstall": "electron-builder install-app-deps"
+    "electron:dev": "npm run build:electron && electron .",
+    "electron:build": "npm run build:electron && electron-builder",
+    "electron:build:win": "npm run build:electron && electron-builder --win",
+    "electron:build:portable": "npm run build:electron && electron-builder --win portable",
+    "postinstall": "electron-builder install-app-deps",
+    "test:electron": "node scripts/verify-electron-startup.cjs",
+    "build:electron": "npm run test:electron && vite build --base ./"
   },
   "dependencies": {
     "@google/genai": "^1.11.0",
