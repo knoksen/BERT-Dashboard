@@ -4,8 +4,6 @@ import { ResearchBrief } from '../types';
 import { generateResearchBrief } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { BookOpenIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface ResearchBriefViewProps {
   onBriefGenerated: (brief: ResearchBrief) => void;
@@ -18,21 +16,15 @@ const ResearchBriefView: React.FC<ResearchBriefViewProps> = ({ onBriefGenerated 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [brief, setBrief] = useState<ResearchBrief | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['BARTHOLOMEW'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
     setBrief(null);
     try {
       const result = await generateResearchBrief(topic || placeholderIdea);
-      spendCredits(cost);
       setBrief(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -85,7 +77,7 @@ const ResearchBriefView: React.FC<ResearchBriefViewProps> = ({ onBriefGenerated 
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <BookOpenIcon className="w-5 h-5" />}
-                {isLoading ? 'Generating...' : `Generate Brief (-${cost} Credits)`}
+                {isLoading ? 'Generating...' : `Generate Brief`}
             </button>
             </div>
         )}

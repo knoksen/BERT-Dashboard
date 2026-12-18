@@ -4,8 +4,6 @@ import { ScamAnalysisResult } from '../types';
 import { analyzeArtistCommunication } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { ShieldCheckIcon, RestartIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 import usePersistentState from '../hooks/usePersistentState';
 
 const ResultDisplay: React.FC<{ result: ScamAnalysisResult; onReset: () => void }> = ({ result, onReset }) => {
@@ -67,14 +65,9 @@ const ArtistScamDetectorView: React.FC = () => {
     const [analysisResult, setAnalysisResult, resetResult] = usePersistentState<ScamAnalysisResult | null>('artist_result', null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const { credits, spendCredits, showPaywall } = useCredits();
-    const cost = TOOL_COSTS['ARTIST'] ?? 0;
+
 
     const handleAnalyze = async () => {
-        if (credits < cost) {
-            showPaywall();
-            return;
-        }
 
         setIsLoading(true);
         setError(null);
@@ -82,7 +75,6 @@ const ArtistScamDetectorView: React.FC = () => {
 
         try {
             const result = await analyzeArtistCommunication(text);
-            spendCredits(cost);
             setAnalysisResult(result);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -122,7 +114,7 @@ const ArtistScamDetectorView: React.FC = () => {
                             className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
                         >
                             {isLoading ? <LoadingSpinner size={20} /> : <ShieldCheckIcon className="w-5 h-5" />}
-                            {isLoading ? 'Analyzing...' : `Analyze Message (-${cost} Credits)`}
+                            {isLoading ? 'Analyzing...' : `Analyze Message`}
                         </button>
                     </div>
                 )}

@@ -5,10 +5,15 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
     return {
-      plugins: [react()],
+      plugins: [react(), ...(mode === 'electron' ? [{
+        name: 'desktop-csp',
+        transformIndexHtml(html: string) {
+          return html.replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">`);
+        }
+      }] : [])],
       define: {
-        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY ?? ''),
-        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY ?? '')
+        'process.env.API_KEY': JSON.stringify(mode === 'electron' ? '' : (env.GEMINI_API_KEY ?? '')),
+        'process.env.GEMINI_API_KEY': JSON.stringify(mode === 'electron' ? '' : (env.GEMINI_API_KEY ?? ''))
       },
       resolve: {
         alias: {

@@ -4,8 +4,6 @@ import { AnniversaryPlan } from '../types';
 import { generateAnniversaryPlan } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { GiftIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface EventDetailsViewProps {
   onPlanGenerated: (plan: AnniversaryPlan) => void;
@@ -21,14 +19,9 @@ const EventDetailsView: React.FC<EventDetailsViewProps> = ({ onPlanGenerated }) 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [plan, setPlan] = useState<AnniversaryPlan | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['ANNIBERT'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
@@ -40,7 +33,6 @@ const EventDetailsView: React.FC<EventDetailsViewProps> = ({ onPlanGenerated }) 
         interests: details.interests || "Loves hiking, cooking, and reading fantasy novels",
         budget: details.budget
       });
-      spendCredits(cost);
       setPlan(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -103,7 +95,7 @@ const EventDetailsView: React.FC<EventDetailsViewProps> = ({ onPlanGenerated }) 
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <GiftIcon className="w-5 h-5" />}
-                {isLoading ? 'Generating...' : `Generate Plan (-${cost} Credits)`}
+                {isLoading ? 'Generating...' : `Generate Plan`}
             </button>
             </div>
         )}

@@ -4,8 +4,6 @@ import { WorkoutPlan } from '../types';
 import { generateWorkoutPlan } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { DumbbellIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface WorkoutGoalsViewProps {
   onPlanGenerated: (plan: WorkoutPlan) => void;
@@ -20,14 +18,9 @@ const WorkoutGoalsView: React.FC<WorkoutGoalsViewProps> = ({ onPlanGenerated }) 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [plan, setPlan] = useState<WorkoutPlan | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['FITBERT'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
@@ -37,7 +30,6 @@ const WorkoutGoalsView: React.FC<WorkoutGoalsViewProps> = ({ onPlanGenerated }) 
         goals: goals || placeholderGoals,
         experience: experience || placeholderExperience
       });
-      spendCredits(cost);
       setPlan(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -84,7 +76,7 @@ const WorkoutGoalsView: React.FC<WorkoutGoalsViewProps> = ({ onPlanGenerated }) 
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <DumbbellIcon className="w-5 h-5" />}
-                {isLoading ? 'Generating...' : `Generate Plan (-${cost} Credits)`}
+                {isLoading ? 'Generating...' : `Generate Plan`}
             </button>
             </div>
         )}

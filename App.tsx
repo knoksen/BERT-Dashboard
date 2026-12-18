@@ -26,17 +26,17 @@ const GitBertPreviewer = lazy(() => import('./components/GitBertPreviewer'));
 const LaunchBertLauncher = lazy(() => import('./components/LaunchBertLauncher'));
 const ArtisanBertStudio = lazy(() => import('./components/ArtisanBertStudio'));
 const NewsBertAnalyzer = lazy(() => import('./components/NewsBertAnalyzer'));
-import { CreditProvider, useCredits } from './contexts/CreditContext';
-import { ArrowLeftIcon, CoinsIcon, PlusIcon, ShareIcon, BrainCircuitIcon, PaintBrushIcon } from './components/shared/IconComponents';
+import { ArrowLeftIcon, ShareIcon, BrainCircuitIcon, PaintBrushIcon } from './components/shared/IconComponents';
+import AIControlPanel from './components/AIControlPanel';
 import InstallPWA from './components/shared/InstallPWA';
 import ShareModal from './components/shared/ShareModal';
 import usePersistentState from './hooks/usePersistentState';
 
 const Header: React.FC<{ mode: AppMode, onBack: () => void, onShare: () => void }> = ({ mode, onBack, onShare }) => {
-    const { credits, showPaywall } = useCredits();
+
 
     const titles: Record<AppMode, string> = {
-        TOOL_SUITE: 'AI Tool Suite',
+        TOOL_SUITE: 'BERT Dashboard',
         DARKBERT: 'DarkBERT Studio',
         ARTIST: 'Artist Scam Detector',
         STORYBERT: 'StoryBERT Studio',
@@ -60,7 +60,7 @@ const Header: React.FC<{ mode: AppMode, onBack: () => void, onShare: () => void 
         NEWSBERT: 'NewsBERT Analyzer',
     };
     const subtitles: Record<AppMode, string> = {
-        TOOL_SUITE: 'Select a tool to get started',
+        TOOL_SUITE: 'Jarlhalla AI workspace',
         DARKBERT: 'Fine-Tuning & Interaction Simulator',
         ARTIST: 'Analyze communications for scams',
         STORYBERT: 'Creative Writing Assistant',
@@ -85,7 +85,7 @@ const Header: React.FC<{ mode: AppMode, onBack: () => void, onShare: () => void 
     }
 
     return (
-        <header className="p-4 text-center relative">
+        <header className="bert-header">
             {mode !== 'TOOL_SUITE' && (
                 <button
                     onClick={onBack}
@@ -110,21 +110,8 @@ const Header: React.FC<{ mode: AppMode, onBack: () => void, onShare: () => void 
                         </button>
                     </>
                 )}
-                <div className="flex items-center gap-2 bg-dark-card px-3 py-1.5 rounded-full border border-dark-border shadow-md">
-                    <CoinsIcon className="w-6 h-6 text-yellow-400" />
-                    <span className="font-bold text-lg text-white">{credits}</span>
-                    <span className="text-dark-text-secondary text-sm hidden sm:inline">Credits</span>
-                </div>
-                <button 
-                    onClick={showPaywall}
-                    className="p-2 bg-accent text-gray-900 rounded-full hover:bg-accent-hover transition-colors duration-200 shadow-md"
-                    title="Get More Credits"
-                    aria-label="Get More Credits"
-                >
-                    <PlusIcon className="w-5 h-5"/>
-                </button>
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white tracking-wider max-w-xl mx-auto">
+            <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight max-w-xl mx-auto">
                 <span className="text-accent">{titles[mode].split(' ')[0]}</span>
                 {' '}
                 {titles[mode].split(' ').slice(1).join(' ')}
@@ -238,8 +225,9 @@ const AppContent: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen font-sans flex flex-col">
+        <div className="bert-app min-h-screen font-sans flex flex-col">
             <Header mode={mode} onBack={handleBack} onShare={() => setIsShareModalOpen(true)} />
+            <AIControlPanel compact={mode !== "TOOL_SUITE"} />
             <main className="flex-grow flex flex-col items-center justify-start w-full animate-fade-in-content">
                 <Suspense fallback={<div className="p-8 text-dark-text-secondary">Loading module...</div>}>
                     {renderMode()}
@@ -255,9 +243,7 @@ const AppContent: React.FC = () => {
 const App: React.FC = () => {
     return (
         <ErrorBoundary>
-            <CreditProvider>
-                <AppContent />
-            </CreditProvider>
+            <AppContent />
         </ErrorBoundary>
     );
 };

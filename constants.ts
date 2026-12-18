@@ -1,34 +1,5 @@
 
 
-import { ToolCosts } from './types';
-
-export const INITIAL_CREDITS = 20;
-
-export const TOOL_COSTS: ToolCosts = {
-  'DARKBERT': 10,
-  'ARTIST': 2,
-  'STORYBERT': 5,
-  'CARBERT': 3,
-  'ANNIBERT': 3,
-  'BARTHOLOMEW': 4,
-  'LABERT': 8,
-  'LIVEBERT': 5,
-  'ROBERTA': 5,
-  'ROBERTO': 2,
-  'FITBERT': 4,
-  'DOCUBERT': 2,
-  'TRAVELBERT': 6,
-  'FINANCEBERT': 15,
-  'QUESTBERT': 4,
-  'DREAMBERT': 3,
-  'CONTRACTBERT': 10,
-  'GITBERT': 5,
-  'LAUNCHBERT': 7,
-  'ARTISANBERT': 4,
-  'NEWSBERT': 6,
-};
-
-
 export const FINE_TUNING_STEPS = [
   { progress: 0, message: "Ready to begin." },
   { progress: 10, message: "Initializing fine-tuning environment..." },
