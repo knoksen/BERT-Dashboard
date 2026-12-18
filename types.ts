@@ -45,17 +45,7 @@ export type ArtisanBERTStep = 'CONCEPT' | 'GENERATION' | 'GALLERY';
 
 export type AppMode = 'TOOL_SUITE' | 'DARKBERT' | 'ARTIST' | 'STORYBERT' | 'CARBERT' | 'ANNIBERT' | 'BARTHOLOMEW' | 'LABERT' | 'LIVEBERT' | 'ROBERTA' | 'ROBERTO' | 'FITBERT' | 'DOCUBERT' | 'TRAVELBERT' | 'FINANCEBERT' | 'QUESTBERT' | 'DREAMBERT' | 'CONTRACTBERT' | 'GITBERT' | 'LAUNCHBERT' | 'ARTISANBERT' | 'NEWSBERT';
 
-export type ToolCosts = {
-  [key in AppMode]?: number;
-};
 
-export interface CreditContextType {
-  credits: number;
-  spendCredits: (amount: number) => void;
-  addCredits: (amount: number) => void;
-  showPaywall: () => void;
-  hidePaywall: () => void;
-}
 
 export interface ScamAnalysisResult {
   likelihood: 'Low' | 'Medium' | 'High' | 'Critical';

@@ -4,8 +4,6 @@ import { ProductionPlan } from '../types';
 import { generateProductionPlan } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { ClipboardListIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface EventConceptViewProps {
   onPlanGenerated: (plan: ProductionPlan) => void;
@@ -18,21 +16,15 @@ const EventConceptView: React.FC<EventConceptViewProps> = ({ onPlanGenerated }) 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [plan, setPlan] = useState<ProductionPlan | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['LIVEBERT'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
     setPlan(null);
     try {
       const result = await generateProductionPlan(concept || placeholderIdea);
-      spendCredits(cost);
       setPlan(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -79,7 +71,7 @@ const EventConceptView: React.FC<EventConceptViewProps> = ({ onPlanGenerated }) 
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <ClipboardListIcon className="w-5 h-5" />}
-                {isLoading ? 'Generating...' : `Generate Plan (-${cost} Credits)`}
+                {isLoading ? 'Generating...' : `Generate Plan`}
             </button>
             </div>
         )}

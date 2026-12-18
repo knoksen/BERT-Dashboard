@@ -1,7 +1,7 @@
 {
   "name": "darkbert-fine-tuning-chat",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.2.0",
   "type": "module",
   "main": "electron/main.cjs",
   "author": "knoksen",
@@ -26,9 +26,10 @@
     "electron:build:portable": "npm run build:electron && electron-builder --win portable",
     "postinstall": "electron-builder install-app-deps",
     "test:electron": "node scripts/verify-electron-startup.cjs",
-    "build:electron": "npm run test:electron && vite build --base ./",
+    "build:electron": "npm run test:electron && npm run test:ai && vite build --mode electron --base ./",
     "electron:package:win": "electron-builder --win nsis --x64 --publish never",
-    "electron:smoke:win": "powershell -NoProfile -File scripts/windows/smoke-desktop.ps1"
+    "electron:smoke:win": "powershell -NoProfile -File scripts/windows/smoke-desktop.ps1",
+    "test:ai": "node --test scripts/test-ai-runtime.cjs"
   },
   "dependencies": {
     "@google/genai": "^1.11.0",
@@ -56,6 +57,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "jsdom": "^25.0.1",
     "prettier": "^3.3.3",
+    "tailwindcss": "^3.4.17",
     "typescript": "~5.8.2",
     "vite": "^8.4.4",
     "vitest": "^4.1.11"

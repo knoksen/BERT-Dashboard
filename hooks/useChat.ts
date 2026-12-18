@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useRef, FormEvent, useCallback } from 'react';
-import { Chat } from '@google/genai';
+import { type Chat, ProviderError } from '../services/aiClient';
 import { ChatMessage } from '../types';
 
 export const useChat = (chatSession: Chat | null) => {
@@ -34,7 +34,7 @@ export const useChat = (chatSession: Chat | null) => {
       const stream = await chatSession.sendMessageStream({ message: currentInput });
       let fullResponse = '';
       for await (const chunk of stream) {
-        fullResponse += chunk.text;
+        fullResponse += chunk.text ?? '';
         setMessages(prev =>
           prev.map(msg =>
             msg.id === botMessageId ? { ...msg, text: fullResponse } : msg
@@ -53,7 +53,7 @@ export const useChat = (chatSession: Chat | null) => {
       console.error("Error sending message:", error);
       setMessages(prev =>
         prev.map(msg =>
-          msg.id === botMessageId ? { ...msg, text: 'Sorry, I encountered an error. Please try again.' } : msg
+          msg.id === botMessageId ? { ...msg, text: error instanceof ProviderError ? error.message : 'Sorry, I encountered an error. Please try again.' } : msg
         )
       );
     } finally {

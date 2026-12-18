@@ -36,22 +36,8 @@ vi.mock('../components/shared/ProcessingView', () => ({
 // Dynamic import after mocks
 import DarkbertStudio from '../components/DarkbertStudio';
 
-// We'll mock the credits context similarly to earlier tests.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let mockCredits: any;
-vi.mock('../contexts/CreditContext', () => ({
-  useCredits: () => mockCredits,
-}));
-
 describe('DarkbertStudio integration', () => {
   beforeEach(() => {
-  mockCredits = {
-      credits: 100,
-      spendCredits: vi.fn(),
-      addCredits: vi.fn(),
-      showPaywall: vi.fn(),
-      hidePaywall: vi.fn(),
-    };
   prepareDataMock = vi.fn();
   // Ensure deterministic starting state for usePersistentState hooks
   window.localStorage.clear();
@@ -96,8 +82,8 @@ describe('DarkbertStudio integration', () => {
   }
   });
 
-  it('shows paywall when insufficient credits and does not call prepareData', async () => {
-  mockCredits.credits = 5; // cost is 10
+  it('runs the tool even with a legacy zero balance', async () => {
+  localStorage.setItem('credits', '0');
   prepareDataMock.mockResolvedValue([]);
     render(<DarkbertStudio />);
 
@@ -108,8 +94,6 @@ describe('DarkbertStudio integration', () => {
     // Allow any microtasks
     await act(async () => {});
 
-    // Should not call API, should show paywall via showPaywall
-    expect(prepareDataMock).not.toHaveBeenCalled();
-    expect(mockCredits.showPaywall).toHaveBeenCalledTimes(1);
+    expect(prepareDataMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,8 +4,6 @@ import { StoryPremise } from '../types';
 import { generateStoryPremise } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { FeatherIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface PremiseViewProps {
   onPremiseGenerated: (premise: StoryPremise) => void;
@@ -18,21 +16,15 @@ const PremiseView: React.FC<PremiseViewProps> = ({ onPremiseGenerated }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [premise, setPremise] = useState<StoryPremise | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['STORYBERT'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
     setPremise(null);
     try {
       const result = await generateStoryPremise(idea || placeholderIdea);
-      spendCredits(cost);
       setPremise(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -101,7 +93,7 @@ const PremiseView: React.FC<PremiseViewProps> = ({ onPremiseGenerated }) => {
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <FeatherIcon className="w-5 h-5" />}
-                {isLoading ? 'Generating...' : `Generate Premise (-${cost} Credits)`}
+                {isLoading ? 'Generating...' : `Generate Premise`}
             </button>
             </div>
         )}

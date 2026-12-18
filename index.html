@@ -7,7 +7,7 @@
     <!-- Primary Meta Tags -->
     <title>BERT Dashboard - AI Tool Suite | Multi-Mode AI Assistant Platform</title>
     <meta name="title" content="BERT Dashboard - AI Tool Suite" />
-    <meta name="description" content="Production-ready React + Vite PWA with 30+ AI-powered assistant workflows using the Gemini API. DarkBERT Studio, Art Generation, Legal Assistant, and more." />
+    <meta name="description" content="Local-first AI workspace with 21 specialized assistants, using Ollama or explicitly selected Gemini." />
     <meta name="keywords" content="AI, assistant, GPT, Gemini, chat, fine-tuning, art generation, legal assistant, document analysis, productivity" />
     <meta name="author" content="knoksen" />
     <meta name="robots" content="index, follow" />
@@ -16,14 +16,14 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://knoksen.github.io/BERT-Dashboard/" />
     <meta property="og:title" content="BERT Dashboard - AI Tool Suite" />
-    <meta property="og:description" content="Production-ready React + Vite PWA with 30+ AI-powered assistant workflows" />
+    <meta property="og:description" content="Production-ready React + Vite PWA with 21 AI-powered assistant workflows" />
     <meta property="og:image" content="icon-512.png" />
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content="https://knoksen.github.io/BERT-Dashboard/" />
     <meta property="twitter:title" content="BERT Dashboard - AI Tool Suite" />
-    <meta property="twitter:description" content="Production-ready React + Vite PWA with 30+ AI-powered assistant workflows" />
+    <meta property="twitter:description" content="Production-ready React + Vite PWA with 21 AI-powered assistant workflows" />
     <meta property="twitter:image" content="icon-512.png" />
     
     <!-- PWA Meta Tags -->
@@ -47,60 +47,7 @@
     <meta name="theme-color" content="#111827" />
     <link rel="apple-touch-icon" href="icon-192.png" />
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              'dark-bg': '#111827',
-              'dark-card': '#1f2937',
-              'dark-border': '#374151',
-              'dark-text': '#d1d5db',
-              'dark-text-secondary': '#9ca3af',
-              'accent': '#2dd4bf',
-              'accent-hover': '#14b8a6',
-            },
-            animation: {
-              'fade-in': 'fadeIn 0.5s ease-out forwards',
-              'fade-in-content': 'fadeInContent 0.5s ease-out forwards',
-              'stagger-in': 'staggeredFadeIn 0.6s ease-out forwards',
-              'message-in': 'messageSlideIn 0.4s ease-out forwards',
-            },
-            keyframes: {
-              fadeIn: {
-                '0%': { opacity: '0' },
-                '100%': { opacity: '1' },
-              },
-              fadeInContent: {
-                '0%': { opacity: '0', transform: 'translateY(10px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              },
-              staggeredFadeIn: {
-                'from': { opacity: '0', transform: 'translateY(20px)' },
-                'to': { opacity: '1', transform: 'translateY(0)' },
-              },
-              messageSlideIn: {
-                'from': { opacity: '0', transform: 'translateY(10px)' },
-                'to': { opacity: '1', transform: 'translateY(0)' },
-              }
-            }
-          },
-        },
-      };
-    </script>
     <style>
-      body {
-        background: linear-gradient(-45deg, #111827, #1f2937, #374151, #1e3a8a);
-        background-size: 400% 400%;
-        animation: gradientBG 15s ease infinite;
-        color: #d1d5db;
-      }
-      @keyframes gradientBG {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-      }
       #splash-screen {
         position: fixed;
         top: 0;
@@ -146,17 +93,6 @@
         opacity: 0;
       }
     </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@^19.1.1",
-    "react-dom/": "https://esm.sh/react-dom@^19.1.1/",
-    "react/": "https://esm.sh/react@^19.1.1/",
-    "@google/genai": "https://esm.sh/@google/genai@^1.11.0",
-    "qrcode.react": "https://esm.sh/qrcode.react@^3.1.0"
-  }
-}
-</script>
 <link rel="stylesheet" href="/index.css">
 </head>
   <body>

@@ -4,8 +4,6 @@ import { LaunchAssets } from '../types';
 import { generateLaunchAssets } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { MegaphoneIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface ProductBriefViewProps {
   onAssetsGenerated: (assets: LaunchAssets) => void;
@@ -19,14 +17,9 @@ const ProductBriefView: React.FC<ProductBriefViewProps> = ({ onAssetsGenerated }
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['LAUNCHBERT'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
@@ -36,7 +29,6 @@ const ProductBriefView: React.FC<ProductBriefViewProps> = ({ onAssetsGenerated }
         pitch: details.pitch || "An AI-powered platform for collaborative brainstorming and idea management.",
         audience: details.audience || "Product managers, startup founders, and creative teams."
       });
-      spendCredits(cost);
       onAssetsGenerated(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -72,7 +64,7 @@ const ProductBriefView: React.FC<ProductBriefViewProps> = ({ onAssetsGenerated }
             className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
         >
             {isLoading ? <LoadingSpinner size={20} /> : <MegaphoneIcon className="w-5 h-5" />}
-            {isLoading ? 'Generating...' : `Generate Assets (-${cost} Credits)`}
+            {isLoading ? 'Generating...' : `Generate Assets`}
         </button>
         </div>
         
