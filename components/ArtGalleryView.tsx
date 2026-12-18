@@ -4,8 +4,6 @@ import { ArtConcept } from '../types';
 import { generateArtImage } from '../services/geminiService';
 import { PaintBrushIcon, RocketIcon } from './shared/IconComponents';
 import LoadingSpinner from './shared/LoadingSpinner';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface ArtGalleryViewProps {
   artConcept: ArtConcept;
@@ -15,22 +13,14 @@ const ArtGalleryView: React.FC<ArtGalleryViewProps> = ({ artConcept }) => {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [imageBase64, setImageBase64] = useState<string | null>(null);
-    const { credits, spendCredits, showPaywall } = useCredits();
-    const cost = TOOL_COSTS['ARTISANBERT'] ?? 0;
+
 
     const generateImage = async () => {
-        if (credits < cost) {
-            showPaywall();
-            setError("Insufficient credits to generate an image.");
-            setIsLoading(false);
-            return;
-        }
 
         setIsLoading(true);
         setError(null);
         try {
             const result = await generateArtImage(artConcept.imagePrompt);
-            spendCredits(cost);
             setImageBase64(result);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -76,7 +66,7 @@ const ArtGalleryView: React.FC<ArtGalleryViewProps> = ({ artConcept }) => {
                     className="w-full px-6 py-3 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors duration-200"
                 >
                     {isLoading ? <LoadingSpinner size={20} /> : <RocketIcon className="w-5 h-5" />}
-                    {isLoading ? 'Generating...' : `Generate Another Variation (-${cost} Credits)`}
+                    {isLoading ? 'Generating...' : `Generate Another Variation`}
                 </button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Chat } from '@google/genai';
+import type { Chat } from '../../services/aiClient';
 import { useChat } from '../../hooks/useChat';
 import { SendIcon } from './IconComponents';
 import LoadingSpinner from './LoadingSpinner';

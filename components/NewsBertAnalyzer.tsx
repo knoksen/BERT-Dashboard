@@ -5,8 +5,6 @@ import { NewsSummaryResult } from '../types';
 import { getNewsSummaryWithGrounding } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { NewspaperIcon, RestartIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 import usePersistentState from '../hooks/usePersistentState';
 
 const ResultDisplay: React.FC<{ result: NewsSummaryResult; onReset: () => void }> = ({ result, onReset }) => {
@@ -52,14 +50,9 @@ const NewsBertAnalyzer: React.FC = () => {
     const [analysisResult, setAnalysisResult, resetResult] = usePersistentState<NewsSummaryResult | null>('newsbert_result', null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const { credits, spendCredits, showPaywall } = useCredits();
-    const cost = TOOL_COSTS['NEWSBERT'] ?? 0;
+
 
     const handleAnalyze = async () => {
-        if (credits < cost) {
-            showPaywall();
-            return;
-        }
 
         setIsLoading(true);
         setError(null);
@@ -67,7 +60,6 @@ const NewsBertAnalyzer: React.FC = () => {
 
         try {
             const result = await getNewsSummaryWithGrounding(query);
-            spendCredits(cost);
             setAnalysisResult(result);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -107,7 +99,7 @@ const NewsBertAnalyzer: React.FC = () => {
                             className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
                         >
                             {isLoading ? <LoadingSpinner size={20} /> : <NewspaperIcon className="w-5 h-5" />}
-                            {isLoading ? 'Analyzing...' : `Get Latest Info (-${cost} Credits)`}
+                            {isLoading ? 'Analyzing...' : `Get Latest Info`}
                         </button>
                     </div>
                 )}

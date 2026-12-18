@@ -4,8 +4,6 @@ import { ArtConcept } from '../types';
 import { generateArtConcept } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { PaintBrushIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface ArtConceptViewProps {
   onConceptGenerated: (concept: ArtConcept) => void;
@@ -18,21 +16,15 @@ const ArtConceptView: React.FC<ArtConceptViewProps> = ({ onConceptGenerated }) =
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [concept, setConcept] = useState<ArtConcept | null>(null);
-  const { credits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['ARTISANBERT'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
     setConcept(null);
     try {
       const result = await generateArtConcept(idea || placeholderIdea);
-      // We don't spend credits here, we spend them on image generation
       setConcept(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -105,7 +97,7 @@ const ArtConceptView: React.FC<ArtConceptViewProps> = ({ onConceptGenerated }) =
                     onClick={handleProceed}
                     className="px-8 py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-500 transition-colors duration-200"
                 >
-                    Proceed to Image Generation (-{cost} Credits)
+                    Proceed to Image Generation
                 </button>
             </div>
           </div>

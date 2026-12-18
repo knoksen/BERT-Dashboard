@@ -1,5 +1,8 @@
-const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require('electron');
 const path = require('path');
+const { pathToFileURL } = require('node:url');
+const { createRuntime } = require('./ai-runtime.cjs');
+const aiRuntime = createRuntime();
 
 let mainWindow = null;
 const smokeTest = process.argv.includes('--smoke-test');
@@ -7,8 +10,8 @@ const isDev = !smokeTest && process.env.NODE_ENV === 'development';
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    width: 1440,
+    height: 920,
     minWidth: 800,
     minHeight: 600,
     webPreferences: {
@@ -17,7 +20,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       devTools: isDev
     },
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#101722',
     show: false,
     autoHideMenuBar: true
   });
@@ -38,8 +41,13 @@ function createWindow() {
 
   // Handle external links
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
+  });
+
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    const expected = isDev ? 'http://localhost:5173/' : pathToFileURL(path.join(__dirname, '../dist/index.html')).href;
+    if (url.split('#')[0] !== expected) event.preventDefault();
   });
 
   // Create application menu
@@ -64,7 +72,7 @@ async function runSmokeTest(window, loading) {
       const rendered = await window.webContents.executeJavaScript(`
         Boolean(window.electron?.versions?.electron &&
           document.querySelector('#root header h1')?.textContent
-            .replace(/\\s+/g, ' ').trim() === 'AI Tool Suite')
+            .replace(/\\s+/g, ' ').trim() === 'BERT Dashboard')
       `);
       if (rendered) {
         clearTimeout(deadline);
@@ -165,6 +173,19 @@ function createMenu() {
 
 // App lifecycle
 app.whenReady().then(() => {
+  const register = (name, fn) => ipcMain.handle('bert-ai:'+name, async (event, input) => {
+    const expected = isDev ? 'http://localhost:5173/' : pathToFileURL(path.join(__dirname, '../dist/index.html')).href;
+    if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== event.sender.mainFrame || event.senderFrame.url.split('#')[0] !== expected) {
+      return {ok:false,error:'Unauthorized AI request.'};
+    }
+    try { return {ok:true,value:await fn(input)}; }
+    catch (error) { return {ok:false,error:error.message || 'AI request failed.'}; }
+  });
+  register('status', () => aiRuntime.snapshot());
+  register('refresh', () => aiRuntime.refresh());
+  register('configure', input => aiRuntime.configure(input));
+  register('generate', input => aiRuntime.generate(input));
+  register('image', input => aiRuntime.generate(input,true));
   createWindow();
 
   app.on('activate', () => {

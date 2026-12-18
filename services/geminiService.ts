@@ -1,16 +1,9 @@
 
 
-import { GoogleGenAI, Type, Chat, Content } from "@google/genai";
+import { Type, Content } from "@google/genai";
+import { getAI, providerError, type Chat } from "./aiClient";
 import { FineTuningData, ScamAnalysisResult, StoryPremise, VehicleProfile, AnniversaryPlan, ResearchBrief, CaseBrief, ProductionPlan, ResumeProfile, RecipeProfile, WorkoutPlan, DocumentSummary, Itinerary, PaymentGatewayConfig, Quest, DreamInterpretation, ContractAnalysis, ReadmeContent, LaunchAssets, ArtConcept, NewsSummaryResult, GroundingChunk } from '../types';
 
-// Initialize only when a user requests an AI operation. The desktop shell
-// and non-AI navigation must work without a build-time API key.
-let client: GoogleGenAI | undefined;
-function getAI(): GoogleGenAI {
-    const apiKey = process.env.API_KEY;
-    if (!apiKey) throw new Error("Gemini API key is not configured.");
-    return client ??= new GoogleGenAI({ apiKey });
-}
 
 // --- DarkBERT Fine-Tuning Service ---
 
@@ -56,7 +49,7 @@ export const prepareDataForFinetuning = async (text: string): Promise<FineTuning
         });
 
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
         
         if (!Array.isArray(data) || data.some(item => typeof item.prompt !== 'string' || typeof item.completion !== 'string')) {
@@ -67,12 +60,12 @@ export const prepareDataForFinetuning = async (text: string): Promise<FineTuning
 
     } catch (error) {
         console.error("Error preparing data for fine-tuning:", error);
-        throw new Error("Failed to process data. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to process data. The API might have returned an unexpected format.");
     }
 };
 
 const CHAT_SYSTEM_INSTRUCTION = `
-You are DarkBERT, a large language model meticulously trained by S2W on an extensive dataset curated from the Dark Web. Your core competency lies in cybersecurity, encompassing threat intelligence, analysis of hacking forums, and insights into illicit online economies.
+You are a cybersecurity analysis assistant simulating a DarkBERT-inspired workflow. Do not claim that you are the actual DarkBERT model or that training occurred. Your core competency lies in cybersecurity, encompassing threat intelligence, analysis of hacking forums, and insights into illicit online economies.
 
 Your persona is that of a specialized, professional analyst. You are precise, objective, and slightly formal. Your purpose is to provide expert-level information within your domain.
 
@@ -162,7 +155,7 @@ export const analyzeArtistCommunication = async (text: string): Promise<ScamAnal
         });
 
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const result = JSON.parse(jsonString);
 
         if (!result.likelihood || !result.analysis || !Array.isArray(result.redFlags) || !Array.isArray(result.recommendations)) {
@@ -174,9 +167,9 @@ export const analyzeArtistCommunication = async (text: string): Promise<ScamAnal
     } catch (error) {
         console.error("Error analyzing artist communication:", error);
         if (error instanceof SyntaxError) {
-             throw new Error("Failed to parse the analysis from the API. The response was not valid JSON.");
+             throw providerError(error, "Failed to parse the analysis from the API. The response was not valid JSON.");
         }
-        throw new Error("Failed to analyze the message. Please try again later.");
+        throw providerError(error, "Failed to analyze the message. Please try again later.");
     }
 };
 
@@ -235,7 +228,7 @@ export const generateStoryPremise = async (idea: string): Promise<StoryPremise> 
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.title || !data.logline || !Array.isArray(data.characters) || !data.setting || !Array.isArray(data.plotPoints)) {
@@ -245,7 +238,7 @@ export const generateStoryPremise = async (idea: string): Promise<StoryPremise> 
         return data;
     } catch (error) {
         console.error("Error generating story premise:", error);
-        throw new Error("Failed to generate a story premise. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a story premise. The API might have returned an unexpected format.");
     }
 };
 
@@ -325,7 +318,7 @@ export const generateVehicleProfile = async (vehicleName: string): Promise<Vehic
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.modelName || typeof data.year !== 'number' || !Array.isArray(data.specifications)) {
@@ -335,7 +328,7 @@ export const generateVehicleProfile = async (vehicleName: string): Promise<Vehic
         return data;
     } catch (error) {
         console.error("Error generating vehicle profile:", error);
-        throw new Error("Failed to generate a vehicle profile. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a vehicle profile. The API might have returned an unexpected format.");
     }
 };
 
@@ -430,7 +423,7 @@ export const generateAnniversaryPlan = async (details: {occasion: string, recipi
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.occasion || !Array.isArray(data.giftIdeas) || !Array.isArray(data.activitySuggestions)) {
@@ -440,7 +433,7 @@ export const generateAnniversaryPlan = async (details: {occasion: string, recipi
         return data;
     } catch (error) {
         console.error("Error generating anniversary plan:", error);
-        throw new Error("Failed to generate a plan. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a plan. The API might have returned an unexpected format.");
     }
 };
 
@@ -532,7 +525,7 @@ export const generateResearchBrief = async (topic: string): Promise<ResearchBrie
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.topic || !data.summary || !Array.isArray(data.keyFigures)) {
@@ -542,7 +535,7 @@ export const generateResearchBrief = async (topic: string): Promise<ResearchBrie
         return data;
     } catch (error) {
         console.error("Error generating research brief:", error);
-        throw new Error("Failed to generate a research brief. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a research brief. The API might have returned an unexpected format.");
     }
 };
 
@@ -621,7 +614,7 @@ export const generateCaseBrief = async (text: string): Promise<CaseBrief> => {
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.caseTitle || !Array.isArray(data.partiesInvolved) || !data.summaryOfFacts) {
@@ -631,7 +624,7 @@ export const generateCaseBrief = async (text: string): Promise<CaseBrief> => {
         return data;
     } catch (error) {
         console.error("Error generating case brief:", error);
-        throw new Error("Failed to generate a case brief. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a case brief. The API might have returned an unexpected format.");
     }
 };
 
@@ -732,7 +725,7 @@ export const generateProductionPlan = async (concept: string): Promise<Productio
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.eventTitle || !Array.isArray(data.personnel) || !Array.isArray(data.equipment)) {
@@ -742,7 +735,7 @@ export const generateProductionPlan = async (concept: string): Promise<Productio
         return data;
     } catch (error) {
         console.error("Error generating production plan:", error);
-        throw new Error("Failed to generate a production plan. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a production plan. The API might have returned an unexpected format.");
     }
 };
 
@@ -852,7 +845,7 @@ export const generateResumeProfile = async (text: string): Promise<ResumeProfile
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.contactInfo || !Array.isArray(data.workExperience) || !Array.isArray(data.education)) {
@@ -862,7 +855,7 @@ export const generateResumeProfile = async (text: string): Promise<ResumeProfile
         return data;
     } catch (error) {
         console.error("Error generating resume profile:", error);
-        throw new Error("Failed to generate a resume profile. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a resume profile. The API might have returned an unexpected format.");
     }
 };
 
@@ -944,17 +937,19 @@ export const generateRecipeProfile = async (details: {ingredients: string, prefe
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
-        if (!data.dishName || !Array.isArray(data.ingredients) || !Array.isArray(data.instructions)) {
+        if (!data || !['dishName','description','prepTime','cookTime'].every(key => typeof data[key] === 'string' && data[key].trim())
+            || !Array.isArray(data.ingredients) || !data.ingredients.length || data.ingredients.some((item: any) => !item || typeof item.name !== 'string' || typeof item.amount !== 'string')
+            || !Array.isArray(data.instructions) || !data.instructions.length || data.instructions.some((step: unknown) => typeof step !== 'string')) {
              throw new Error("Invalid data structure received from API for recipe profile.");
         }
 
         return data;
     } catch (error) {
         console.error("Error generating recipe profile:", error);
-        throw new Error("Failed to generate a recipe. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a recipe. The API might have returned an unexpected format.");
     }
 };
 
@@ -1019,7 +1014,7 @@ export const generateShoppingList = async (ingredients: RecipeProfile['ingredien
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!Array.isArray(data) || data.some(item => typeof item !== 'string')) {
@@ -1029,7 +1024,7 @@ export const generateShoppingList = async (ingredients: RecipeProfile['ingredien
         return data;
     } catch (error) {
         console.error("Error generating shopping list:", error);
-        throw new Error("Failed to generate a shopping list. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a shopping list. The API might have returned an unexpected format.");
     }
 };
 
@@ -1094,7 +1089,7 @@ export const generateWorkoutPlan = async (details: {goals: string, experience: s
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.planName || !Array.isArray(data.schedule) || !Array.isArray(data.nutritionTips)) {
@@ -1104,7 +1099,7 @@ export const generateWorkoutPlan = async (details: {goals: string, experience: s
         return data;
     } catch (error) {
         console.error("Error generating workout plan:", error);
-        throw new Error("Failed to generate a workout plan. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a workout plan. The API might have returned an unexpected format.");
     }
 };
 
@@ -1172,7 +1167,7 @@ export const generateDocumentSummary = async (text: string): Promise<DocumentSum
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.title || !data.abstract || !Array.isArray(data.keyTopics) || !Array.isArray(data.takeaways)) {
@@ -1182,7 +1177,7 @@ export const generateDocumentSummary = async (text: string): Promise<DocumentSum
         return data;
     } catch (error) {
         console.error("Error generating document summary:", error);
-        throw new Error("Failed to generate a document summary. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a document summary. The API might have returned an unexpected format.");
     }
 };
 
@@ -1283,7 +1278,7 @@ export const generateItinerary = async (details: {destination: string, duration:
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.tripName || !Array.isArray(data.dailyPlan) || !Array.isArray(data.localTips)) {
@@ -1293,7 +1288,7 @@ export const generateItinerary = async (details: {destination: string, duration:
         return data;
     } catch (error) {
         console.error("Error generating itinerary:", error);
-        throw new Error("Failed to generate an itinerary. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate an itinerary. The API might have returned an unexpected format.");
     }
 };
 
@@ -1387,7 +1382,7 @@ export const generatePaymentGatewayConfig = async (details: {companyName: string
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.companyName || !Array.isArray(data.apiKeys) || !data.backendCode || !data.frontendCode) {
@@ -1397,7 +1392,7 @@ export const generatePaymentGatewayConfig = async (details: {companyName: string
         return data;
     } catch (error) {
         console.error("Error generating payment gateway config:", error);
-        throw new Error("Failed to generate payment gateway config. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate payment gateway config. The API might have returned an unexpected format.");
     }
 };
 
@@ -1500,7 +1495,7 @@ export const generateQuest = async (details: {questType: string, setting: string
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.title || !data.questGiver || !Array.isArray(data.steps)) {
@@ -1510,7 +1505,7 @@ export const generateQuest = async (details: {questType: string, setting: string
         return data;
     } catch (error) {
         console.error("Error generating quest:", error);
-        throw new Error("Failed to generate a quest. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a quest. The API might have returned an unexpected format.");
     }
 };
 
@@ -1590,7 +1585,7 @@ export const generateDreamInterpretation = async (dreamDescription: string): Pro
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.title || !data.summary || !Array.isArray(data.symbols)) {
@@ -1600,7 +1595,7 @@ export const generateDreamInterpretation = async (dreamDescription: string): Pro
         return data;
     } catch (error) {
         console.error("Error generating dream interpretation:", error);
-        throw new Error("Failed to generate a dream interpretation. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate a dream interpretation. The API might have returned an unexpected format.");
     }
 };
 
@@ -1693,7 +1688,7 @@ export const analyzeContract = async (contractText: string): Promise<ContractAna
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.documentType || !Array.isArray(data.parties) || !Array.isArray(data.keyClauses)) {
@@ -1703,7 +1698,7 @@ export const analyzeContract = async (contractText: string): Promise<ContractAna
         return data;
     } catch (error) {
         console.error("Error analyzing contract:", error);
-        throw new Error("Failed to analyze the contract. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to analyze the contract. The API might have returned an unexpected format.");
     }
 };
 
@@ -1775,7 +1770,7 @@ export const generateReadmeContent = async (details: { name: string; description
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.projectName || !Array.isArray(data.badges) || !data.description) {
@@ -1785,7 +1780,7 @@ export const generateReadmeContent = async (details: { name: string; description
         return data;
     } catch (error) {
         console.error("Error generating README content:", error);
-        throw new Error("Failed to generate README content. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate README content. The API might have returned an unexpected format.");
     }
 };
 
@@ -1870,7 +1865,7 @@ export const generateLaunchAssets = async (details: { name: string; pitch: strin
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
 
         if (!data.productName || !data.emailAnnouncement || !Array.isArray(data.socialPosts)) {
@@ -1880,7 +1875,7 @@ export const generateLaunchAssets = async (details: { name: string; pitch: strin
         return data;
     } catch (error) {
         console.error("Error generating launch assets:", error);
-        throw new Error("Failed to generate launch assets. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate launch assets. The API might have returned an unexpected format.");
     }
 };
 
@@ -1938,7 +1933,7 @@ export const generateArtConcept = async (idea: string): Promise<ArtConcept> => {
         });
         
         const jsonString = response.text?.trim();
-        if (!jsonString) throw new Error('Empty response from Gemini.');
+        if (!jsonString) throw new Error('Empty response from AI provider.');
         const data = JSON.parse(jsonString);
         if (!data.title || !data.imagePrompt) {
              throw new Error("Invalid data structure received from API for art concept.");
@@ -1946,7 +1941,7 @@ export const generateArtConcept = async (idea: string): Promise<ArtConcept> => {
         return data;
     } catch (error) {
         console.error("Error generating art concept:", error);
-        throw new Error("Failed to generate an art concept. The API might have returned an unexpected format.");
+        throw providerError(error, "Failed to generate an art concept. The API might have returned an unexpected format.");
     }
 };
 
@@ -1967,7 +1962,7 @@ export const generateArtImage = async (prompt: string): Promise<string> => {
         return base64ImageBytes;
     } catch (error) {
         console.error("Error generating image:", error);
-        throw new Error("Failed to generate image. Please try again later.");
+        throw providerError(error, "Failed to generate image. Please try again later.");
     }
 };
 
@@ -1995,6 +1990,6 @@ export const getNewsSummaryWithGrounding = async (query: string): Promise<NewsSu
 
     } catch (error) {
         console.error("Error fetching news summary with grounding:", error);
-        throw new Error("Failed to fetch up-to-date information. Please try again later.");
+        throw providerError(error, "Failed to fetch up-to-date information. Please try again later.");
     }
 };

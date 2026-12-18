@@ -4,8 +4,6 @@ import { ResumeProfile } from '../types';
 import { generateResumeProfile } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { BriefcaseIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface ResumeIntakeViewProps {
   onProfileGenerated: (profile: ResumeProfile) => void;
@@ -18,21 +16,15 @@ const ResumeIntakeView: React.FC<ResumeIntakeViewProps> = ({ onProfileGenerated 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<ResumeProfile | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['ROBERTA'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
     setProfile(null);
     try {
       const result = await generateResumeProfile(text || placeholderResume);
-      spendCredits(cost);
       setProfile(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -82,7 +74,7 @@ const ResumeIntakeView: React.FC<ResumeIntakeViewProps> = ({ onProfileGenerated 
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <BriefcaseIcon className="w-5 h-5" />}
-                {isLoading ? 'Parsing...' : `Parse Resume (-${cost} Credits)`}
+                {isLoading ? 'Parsing...' : `Parse Resume`}
             </button>
             </div>
         )}

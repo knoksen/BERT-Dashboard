@@ -68,7 +68,7 @@ const ProcessingView: React.FC<ProcessingViewProps> = ({
           <div className="mt-6 p-6 bg-gray-900 rounded-lg border border-dark-border">
             <div className="flex justify-between items-center mb-2">
               <p className="font-mono text-sm text-dark-text-secondary">
-                Status
+                Simulated workflow progress
               </p>
               <p className="font-mono text-lg font-bold text-accent">{progress}%</p>
             </div>

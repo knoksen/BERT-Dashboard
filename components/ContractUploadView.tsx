@@ -4,8 +4,6 @@ import { ContractAnalysis } from '../types';
 import { analyzeContract } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { FileCheckIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface ContractUploadViewProps {
   onAnalysisGenerated: (analysis: ContractAnalysis, text: string) => void;
@@ -30,14 +28,9 @@ const ContractUploadView: React.FC<ContractUploadViewProps> = ({ onAnalysisGener
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<ContractAnalysis | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['CONTRACTBERT'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
@@ -45,7 +38,6 @@ const ContractUploadView: React.FC<ContractUploadViewProps> = ({ onAnalysisGener
     try {
       const contractText = text || placeholderText;
       const result = await analyzeContract(contractText);
-      spendCredits(cost);
       setAnalysis(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -95,7 +87,7 @@ const ContractUploadView: React.FC<ContractUploadViewProps> = ({ onAnalysisGener
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <FileCheckIcon className="w-5 h-5" />}
-                {isLoading ? 'Analyzing...' : `Analyze Document (-${cost} Credits)`}
+                {isLoading ? 'Analyzing...' : `Analyze Document`}
             </button>
             </div>
         )}

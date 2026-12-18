@@ -16,7 +16,7 @@ try {
   fs.mkdirSync(path.join(fixture, 'electron'), { recursive: true });
   fs.mkdirSync(path.join(fixture, 'node_modules', 'electron'), { recursive: true });
   fs.copyFileSync(path.join(root, 'package.json'), path.join(fixture, 'package.json'));
-  for (const file of ['main.cjs', 'preload.cjs']) {
+  for (const file of ['main.cjs', 'preload.cjs', 'ai-runtime.cjs']) {
     fs.copyFileSync(path.join(root, 'electron', file), path.join(fixture, 'electron', file));
   }
   fs.writeFileSync(path.join(fixture, 'node_modules', 'electron', 'index.js'), `
@@ -24,11 +24,12 @@ try {
     const state = {};
     module.exports = {
       state,
+      ipcMain: { handle() {} },
       app: { whenReady: () => Promise.resolve(), on() {}, quit() {} },
       BrowserWindow: class {
         constructor(options) {
           state.options = options;
-          this.webContents = { setWindowOpenHandler() {} };
+          this.webContents = { setWindowOpenHandler() {}, on() {} };
         }
         loadFile(file) { state.file = file; }
         once() {}

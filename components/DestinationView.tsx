@@ -4,8 +4,6 @@ import { Itinerary } from '../types';
 import { generateItinerary } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { GlobeIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface DestinationViewProps {
   onItineraryGenerated: (plan: Itinerary) => void;
@@ -21,14 +19,9 @@ const DestinationView: React.FC<DestinationViewProps> = ({ onItineraryGenerated 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [plan, setPlan] = useState<Itinerary | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['TRAVELBERT'] ?? 0;
+
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
@@ -40,7 +33,6 @@ const DestinationView: React.FC<DestinationViewProps> = ({ onItineraryGenerated 
         interests: details.interests || "A mix of historic temples, amazing food experiences, and nature.",
         budget: details.budget
       });
-      spendCredits(cost);
       setPlan(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -103,7 +95,7 @@ const DestinationView: React.FC<DestinationViewProps> = ({ onItineraryGenerated 
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <GlobeIcon className="w-5 h-5" />}
-                {isLoading ? 'Generating...' : `Generate Itinerary (-${cost} Credits)`}
+                {isLoading ? 'Generating...' : `Generate Itinerary`}
             </button>
             </div>
         )}

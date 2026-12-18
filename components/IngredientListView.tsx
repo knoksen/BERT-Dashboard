@@ -5,8 +5,6 @@ import { RecipeProfile } from '../types';
 import { generateRecipeProfile, generateShoppingList } from '../services/geminiService';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { ChefHatIcon, ClipboardListIcon, CopyIcon, CheckIcon } from './shared/IconComponents';
-import { useCredits } from '../contexts/CreditContext';
-import { TOOL_COSTS } from '../constants';
 
 interface IngredientListViewProps {
   onProfileGenerated: (profile: RecipeProfile) => void;
@@ -21,8 +19,7 @@ const IngredientListView: React.FC<IngredientListViewProps> = ({ onProfileGenera
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<RecipeProfile | null>(null);
-  const { credits, spendCredits, showPaywall } = useCredits();
-  const cost = TOOL_COSTS['ROBERTO'] ?? 0;
+
   
   const [shoppingList, setShoppingList] = useState<string[] | null>(null);
   const [isGeneratingList, setIsGeneratingList] = useState(false);
@@ -31,10 +28,6 @@ const IngredientListView: React.FC<IngredientListViewProps> = ({ onProfileGenera
 
 
   const handleGenerate = async () => {
-    if (credits < cost) {
-      showPaywall();
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
@@ -45,7 +38,6 @@ const IngredientListView: React.FC<IngredientListViewProps> = ({ onProfileGenera
         ingredients: ingredients || placeholderIngredients,
         preferences: preferences || placeholderPreferences
       });
-      spendCredits(cost);
       setProfile(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred.');
@@ -124,7 +116,7 @@ const IngredientListView: React.FC<IngredientListViewProps> = ({ onProfileGenera
                 className="px-6 py-2 bg-accent text-gray-900 font-semibold rounded-lg hover:bg-accent-hover disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center gap-2 transition-colors duration-200"
             >
                 {isLoading ? <LoadingSpinner size={20} /> : <ChefHatIcon className="w-5 h-5" />}
-                {isLoading ? 'Generating...' : `Generate Recipe (-${cost} Credits)`}
+                {isLoading ? 'Generating...' : `Generate Recipe`}
             </button>
             </div>
         )}
