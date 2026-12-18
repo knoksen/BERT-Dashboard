@@ -37,8 +37,6 @@
       }
     ],
     "artifactName": "${productName}-${version}-${arch}-${os}.${ext}",
-    "publisherName": "BERT Dashboard",
-    "verifyUpdateCodeSignature": false,
     "requestedExecutionLevel": "asInvoker"
   },
   "nsis": {
