@@ -251,11 +251,11 @@ describe('helpers utilities', () => {
       });
 
       const promise = retry(fn, { maxAttempts: 2, initialDelay: 10 });
+      const rejected = expect(promise).rejects.toThrow('Always fails');
 
-      // Fast-forward through retries
+      // Attach the rejection handler before advancing timers.
       await vi.runAllTimersAsync();
-
-      await expect(promise).rejects.toThrow('Always fails');
+      await rejected;
       expect(fn).toHaveBeenCalledTimes(2);
     });
   });

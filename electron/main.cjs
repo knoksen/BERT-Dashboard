@@ -1,9 +1,9 @@
 const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
 const path = require('path');
-const fs = require('fs');
 
 let mainWindow = null;
-const isDev = process.env.NODE_ENV === 'development';
+const smokeTest = process.argv.includes('--smoke-test');
+const isDev = !smokeTest && process.env.NODE_ENV === 'development';
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -11,11 +11,10 @@ function createWindow() {
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    icon: path.join(__dirname, '../icon-512.png'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, 'preload.cjs'),
       devTools: isDev
     },
     backgroundColor: '#1a1a1a',
@@ -28,12 +27,13 @@ function createWindow() {
     mainWindow.loadURL('http://localhost:5173');
     mainWindow.webContents.openDevTools();
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    const loading = mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    if (smokeTest) runSmokeTest(mainWindow, loading);
   }
 
   // Show window when ready to avoid flicker
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
+    if (!smokeTest) mainWindow.show();
   });
 
   // Handle external links
@@ -48,6 +48,38 @@ function createWindow() {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+}
+
+// Opt-in acceptance check for the actual packaged Electron application.
+// No network API requests or user profile changes are required.
+async function runSmokeTest(window, loading) {
+  const deadline = setTimeout(() => {
+    console.error('Smoke test timed out');
+    app.exit(1);
+  }, 60000);
+
+  try {
+    await loading;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const rendered = await window.webContents.executeJavaScript(`
+        Boolean(window.electron?.versions?.electron &&
+          document.querySelector('#root header h1')?.textContent
+            .replace(/\\s+/g, ' ').trim() === 'AI Tool Suite')
+      `);
+      if (rendered) {
+        clearTimeout(deadline);
+        console.log('PACKAGED_ELECTRON_SMOKE_PASS');
+        app.exit(0);
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    throw new Error('Dashboard or preload did not initialize');
+  } catch (error) {
+    clearTimeout(deadline);
+    console.error('PACKAGED_ELECTRON_SMOKE_FAIL', error);
+    app.exit(1);
+  }
 }
 
 function createMenu() {
@@ -151,7 +183,9 @@ app.on('window-all-closed', () => {
 // Handle uncaught exceptions
 process.on('uncaughtException', (error) => {
   console.error('Uncaught exception:', error);
-  if (!isDev) {
+  if (smokeTest) {
+    app.exit(1);
+  } else if (!isDev) {
     dialog.showErrorBox('Application Error', error.message);
   }
 });

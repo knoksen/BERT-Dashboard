@@ -17,21 +17,26 @@
     "target": [
       {
         "target": "nsis",
-        "arch": ["x64", "arm64"]
+        "arch": [
+          "x64",
+          "arm64"
+        ]
       },
       {
         "target": "portable",
-        "arch": ["x64"]
+        "arch": [
+          "x64"
+        ]
       },
       {
         "target": "zip",
-        "arch": ["x64", "arm64"]
+        "arch": [
+          "x64",
+          "arm64"
+        ]
       }
     ],
-    "icon": "icon-512.png",
     "artifactName": "${productName}-${version}-${arch}-${os}.${ext}",
-    "publisherName": "BERT Dashboard",
-    "verifyUpdateCodeSignature": false,
     "requestedExecutionLevel": "asInvoker"
   },
   "nsis": {
@@ -39,9 +44,6 @@
     "perMachine": false,
     "allowElevation": true,
     "allowToChangeInstallationDirectory": true,
-    "installerIcon": "icon-512.png",
-    "uninstallerIcon": "icon-512.png",
-    "installerHeaderIcon": "icon-512.png",
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "shortcutName": "BERT Dashboard",

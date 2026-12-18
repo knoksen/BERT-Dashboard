@@ -3,10 +3,12 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { errorTracking } from '../../utils/errorTracking';
+import { ErrorTrackingService } from '../../utils/errorTracking';
 
 describe('Error Tracking Service', () => {
+  let errorTracking: ErrorTrackingService;
   beforeEach(() => {
+    errorTracking = new ErrorTrackingService();
     // Mock console methods
     vi.spyOn(console, 'info').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -25,6 +27,7 @@ describe('Error Tracking Service', () => {
   });
 
   afterEach(() => {
+    errorTracking.dispose();
     vi.restoreAllMocks();
   });
 

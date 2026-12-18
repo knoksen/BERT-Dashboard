@@ -61,7 +61,7 @@ export interface StackFrame {
   colno: number;
 }
 
-class ErrorTrackingService {
+export class ErrorTrackingService {
   private config: ErrorTrackingConfig | null = null;
   private initialized = false;
   private breadcrumbs: Breadcrumb[] = [];
@@ -205,18 +205,15 @@ class ErrorTrackingService {
   /**
    * Set up global error handlers
    */
-  private setupGlobalHandlers(): void {
-    // Unhandled promise rejections
-    window.addEventListener('unhandledrejection', (event) => {
+  private handleUnhandledRejection = (event: PromiseRejectionEvent): void => {
       this.captureMessage(
         `Unhandled Promise Rejection: ${event.reason}`,
         'error',
         { reason: event.reason }
       );
-    });
+  };
 
-    // Global errors
-    window.addEventListener('error', (event) => {
+  private handleGlobalError = (event: globalThis.ErrorEvent): void => {
       if (event.error) {
         this.captureException(event.error, undefined, {
           filename: event.filename,
@@ -224,7 +221,22 @@ class ErrorTrackingService {
           colno: event.colno,
         });
       }
-    });
+  };
+
+  private setupGlobalHandlers(): void {
+    window.addEventListener('unhandledrejection', this.handleUnhandledRejection);
+    window.addEventListener('error', this.handleGlobalError);
+  }
+
+  /** Stop tracking and remove listeners (also used by isolated tests). */
+  dispose(): void {
+    window.removeEventListener('unhandledrejection', this.handleUnhandledRejection);
+    window.removeEventListener('error', this.handleGlobalError);
+    this.config = null;
+    this.initialized = false;
+    this.breadcrumbs = [];
+    this.userContext = {};
+    this.tags = {};
   }
 
   /**
@@ -255,8 +267,10 @@ class ErrorTrackingService {
    * Check if event should be sampled
    */
   private shouldSample(): boolean {
-    if (!this.config?.sampleRate) return true;
-    return Math.random() < this.config.sampleRate;
+    const rate = this.config?.sampleRate ?? 1;
+    if (rate <= 0) return false;
+    if (rate >= 1) return true;
+    return Math.random() < rate;
   }
 
   /**

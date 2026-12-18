@@ -1,9 +1,8 @@
 
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Chat } from '@google/genai';
+import React, { useEffect, useRef, useMemo } from 'react';
 import { createBartholomewChatSession } from '../services/geminiService';
-import { ChatMessage, ResearchBrief } from '../types';
+import { ResearchBrief } from '../types';
 import { ChatBubbleIcon, SendIcon, BookOpenIcon } from './shared/IconComponents';
 import LoadingSpinner from './shared/LoadingSpinner';
 import { useChat } from '../hooks/useChat';
