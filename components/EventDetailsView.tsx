@@ -53,10 +53,6 @@ const EventDetailsView: React.FC<EventDetailsViewProps> = ({ onPlanGenerated }) 
     setDetails(prev => ({...prev, [field]: value}));
   };
 
-  const handlePlanChange = (field: keyof AnniversaryPlan, value: any) => {
-    setPlan(prev => prev ? {...prev, [field]: value} : null);
-  };
-  
   const handleProceed = () => {
     if (plan) {
         onPlanGenerated(plan);
