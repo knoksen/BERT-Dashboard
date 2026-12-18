@@ -3,11 +3,14 @@
 import { GoogleGenAI, Type, Chat, Content } from "@google/genai";
 import { FineTuningData, ScamAnalysisResult, StoryPremise, VehicleProfile, AnniversaryPlan, ResearchBrief, CaseBrief, ProductionPlan, ResumeProfile, RecipeProfile, WorkoutPlan, DocumentSummary, Itinerary, PaymentGatewayConfig, Quest, DreamInterpretation, ContractAnalysis, ReadmeContent, LaunchAssets, ArtConcept, NewsSummaryResult, GroundingChunk } from '../types';
 
-if (!process.env.API_KEY) {
-    throw new Error("API_KEY environment variable not set");
+// Initialize only when a user requests an AI operation. The desktop shell
+// and non-AI navigation must work without a build-time API key.
+let client: GoogleGenAI | undefined;
+function getAI(): GoogleGenAI {
+    const apiKey = process.env.API_KEY;
+    if (!apiKey) throw new Error("Gemini API key is not configured.");
+    return client ??= new GoogleGenAI({ apiKey });
 }
-
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 // --- DarkBERT Fine-Tuning Service ---
 
@@ -43,7 +46,7 @@ const dataPrepSchema = {
 
 export const prepareDataForFinetuning = async (text: string): Promise<FineTuningData[]> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${DATA_PREP_PROMPT}\n\nAnalyze the following text:\n${text}`,
             config: {
@@ -52,7 +55,8 @@ export const prepareDataForFinetuning = async (text: string): Promise<FineTuning
             },
         });
 
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
         
         if (!Array.isArray(data) || data.some(item => typeof item.prompt !== 'string' || typeof item.completion !== 'string')) {
@@ -85,7 +89,7 @@ export const createChatSession = (fineTuningData: FineTuningData[]): Chat => {
         { role: 'model', parts: [{ text: item.completion }] }
     ]));
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -148,7 +152,7 @@ export const analyzeArtistCommunication = async (text: string): Promise<ScamAnal
     }
     
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${ARTIST_SCAM_DETECTION_PROMPT}\n\nAnalyze the following communication:\n"${text}"`,
             config: {
@@ -157,7 +161,8 @@ export const analyzeArtistCommunication = async (text: string): Promise<ScamAnal
             },
         });
 
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const result = JSON.parse(jsonString);
 
         if (!result.likelihood || !result.analysis || !Array.isArray(result.redFlags) || !Array.isArray(result.recommendations)) {
@@ -220,7 +225,7 @@ const storyPremiseSchema = {
 
 export const generateStoryPremise = async (idea: string): Promise<StoryPremise> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${STORY_PREMISE_PROMPT}\n\nFlesh out this idea:\n"${idea}"`,
             config: {
@@ -229,7 +234,8 @@ export const generateStoryPremise = async (idea: string): Promise<StoryPremise> 
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.title || !data.logline || !Array.isArray(data.characters) || !data.setting || !Array.isArray(data.plotPoints)) {
@@ -266,7 +272,7 @@ export const createStoryChatSession = (premise: StoryPremise): Chat => {
         }
     ];
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -309,7 +315,7 @@ const vehicleProfileSchema = {
 
 export const generateVehicleProfile = async (vehicleName: string): Promise<VehicleProfile> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${VEHICLE_PROFILE_PROMPT}\n\nGenerate a profile for this vehicle:\n"${vehicleName}"`,
             config: {
@@ -318,7 +324,8 @@ export const generateVehicleProfile = async (vehicleName: string): Promise<Vehic
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.modelName || typeof data.year !== 'number' || !Array.isArray(data.specifications)) {
@@ -354,7 +361,7 @@ export const createCarbertChatSession = (profile: VehicleProfile): Chat => {
         }
     ];
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -413,7 +420,7 @@ const anniversaryPlanSchema = {
 
 export const generateAnniversaryPlan = async (details: {occasion: string, recipient: string, interests: string, budget: string}): Promise<AnniversaryPlan> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${ANNIVERSARY_PLAN_PROMPT}\n\nGenerate a plan based on these details:\n${JSON.stringify(details, null, 2)}`,
             config: {
@@ -422,7 +429,8 @@ export const generateAnniversaryPlan = async (details: {occasion: string, recipi
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.occasion || !Array.isArray(data.giftIdeas) || !Array.isArray(data.activitySuggestions)) {
@@ -458,7 +466,7 @@ export const createAnniBertChatSession = (plan: AnniversaryPlan): Chat => {
         }
     ];
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -514,7 +522,7 @@ const researchBriefSchema = {
 
 export const generateResearchBrief = async (topic: string): Promise<ResearchBrief> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${RESEARCH_BRIEF_PROMPT}\n\nGenerate a research brief for this topic:\n"${topic}"`,
             config: {
@@ -523,7 +531,8 @@ export const generateResearchBrief = async (topic: string): Promise<ResearchBrie
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.topic || !data.summary || !Array.isArray(data.keyFigures)) {
@@ -548,8 +557,8 @@ Directives:
 - Maintain a formal, academic tone.
 `;
 
-export const createBartholomewChatSession = (brief: ResearchBrief): Chat => {
-    return ai.chats.create({
+export const createBartholomewChatSession = (_brief: ResearchBrief): Chat => {
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         config: {
             systemInstruction: BARTHOLOMEW_CHAT_SYSTEM_INSTRUCTION,
@@ -602,7 +611,7 @@ const caseBriefSchema = {
 
 export const generateCaseBrief = async (text: string): Promise<CaseBrief> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${CASE_BRIEF_PROMPT}\n\nAnalyze this situation:\n"${text}"`,
             config: {
@@ -611,7 +620,8 @@ export const generateCaseBrief = async (text: string): Promise<CaseBrief> => {
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.caseTitle || !Array.isArray(data.partiesInvolved) || !data.summaryOfFacts) {
@@ -645,7 +655,7 @@ export const createLaBertChatSession = (brief: CaseBrief): Chat => {
         },
     ];
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -712,7 +722,7 @@ const productionPlanSchema = {
 
 export const generateProductionPlan = async (concept: string): Promise<ProductionPlan> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${PRODUCTION_PLAN_PROMPT}\n\nGenerate a plan for this event concept:\n"${concept}"`,
             config: {
@@ -721,7 +731,8 @@ export const generateProductionPlan = async (concept: string): Promise<Productio
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.eventTitle || !Array.isArray(data.personnel) || !Array.isArray(data.equipment)) {
@@ -759,7 +770,7 @@ export const createLiveBertChatSession = (plan: ProductionPlan): Chat => {
         }
     ];
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -831,7 +842,7 @@ const resumeProfileSchema = {
 
 export const generateResumeProfile = async (text: string): Promise<ResumeProfile> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${RESUME_PROFILE_PROMPT}\n\nParse this resume:\n"${text}"`,
             config: {
@@ -840,7 +851,8 @@ export const generateResumeProfile = async (text: string): Promise<ResumeProfile
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.contactInfo || !Array.isArray(data.workExperience) || !Array.isArray(data.education)) {
@@ -876,7 +888,7 @@ export const createRoBertaChatSession = (profile: ResumeProfile): Chat => {
         }
     ];
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -922,7 +934,7 @@ const recipeProfileSchema = {
 
 export const generateRecipeProfile = async (details: {ingredients: string, preferences: string}): Promise<RecipeProfile> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${RECIPE_PROFILE_PROMPT}\n\nGenerate a recipe based on these details:\n${JSON.stringify(details, null, 2)}`,
             config: {
@@ -931,7 +943,8 @@ export const generateRecipeProfile = async (details: {ingredients: string, prefe
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.dishName || !Array.isArray(data.ingredients) || !Array.isArray(data.instructions)) {
@@ -967,7 +980,7 @@ export const createRoBertoChatSession = (profile: RecipeProfile): Chat => {
         }
     ];
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -996,7 +1009,7 @@ const shoppingListSchema = {
 
 export const generateShoppingList = async (ingredients: RecipeProfile['ingredients']): Promise<string[]> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${SHOPPING_LIST_PROMPT}\n\nGenerate a shopping list from these ingredients:\n${JSON.stringify(ingredients, null, 2)}`,
             config: {
@@ -1005,7 +1018,8 @@ export const generateShoppingList = async (ingredients: RecipeProfile['ingredien
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!Array.isArray(data) || data.some(item => typeof item !== 'string')) {
@@ -1070,7 +1084,7 @@ const workoutPlanSchema = {
 
 export const generateWorkoutPlan = async (details: {goals: string, experience: string}): Promise<WorkoutPlan> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${WORKOUT_PLAN_PROMPT}\n\nGenerate a workout plan based on these details:\n${JSON.stringify(details, null, 2)}`,
             config: {
@@ -1079,7 +1093,8 @@ export const generateWorkoutPlan = async (details: {goals: string, experience: s
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.planName || !Array.isArray(data.schedule) || !Array.isArray(data.nutritionTips)) {
@@ -1104,8 +1119,8 @@ Directives:
 - Maintain a positive and encouraging tone.
 `;
 
-export const createFitBertChatSession = (plan: WorkoutPlan): Chat => {
-    return ai.chats.create({
+export const createFitBertChatSession = (_plan: WorkoutPlan): Chat => {
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         config: {
             systemInstruction: FITBERT_CHAT_SYSTEM_INSTRUCTION,
@@ -1147,7 +1162,7 @@ const documentSummarySchema = {
 
 export const generateDocumentSummary = async (text: string): Promise<DocumentSummary> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${DOCUMENT_SUMMARY_PROMPT}\n\nAnalyze this document:\n"${text}"`,
             config: {
@@ -1156,7 +1171,8 @@ export const generateDocumentSummary = async (text: string): Promise<DocumentSum
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.title || !data.abstract || !Array.isArray(data.keyTopics) || !Array.isArray(data.takeaways)) {
@@ -1193,7 +1209,7 @@ export const createDocuBertChatSession = (documentText: string): Chat => {
         }
     ];
 
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -1257,7 +1273,7 @@ const itinerarySchema = {
 
 export const generateItinerary = async (details: {destination: string, duration: string, interests: string, budget: string}): Promise<Itinerary> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${ITINERARY_PROMPT}\n\nGenerate an itinerary based on these details:\n${JSON.stringify(details, null, 2)}`,
             config: {
@@ -1266,7 +1282,8 @@ export const generateItinerary = async (details: {destination: string, duration:
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.tripName || !Array.isArray(data.dailyPlan) || !Array.isArray(data.localTips)) {
@@ -1291,7 +1308,7 @@ Directives:
 `;
 
 export const createTravelBertChatSession = (itinerary: Itinerary): Chat => {
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history: [
             {
@@ -1360,7 +1377,7 @@ const paymentGatewaySchema = {
 
 export const generatePaymentGatewayConfig = async (details: {companyName: string, currency: string, providers: string[]}): Promise<PaymentGatewayConfig> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${PAYMENT_GATEWAY_PROMPT}\n\nGenerate a payment gateway configuration for these details:\n${JSON.stringify(details, null, 2)}`,
             config: {
@@ -1369,7 +1386,8 @@ export const generatePaymentGatewayConfig = async (details: {companyName: string
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.companyName || !Array.isArray(data.apiKeys) || !data.backendCode || !data.frontendCode) {
@@ -1394,7 +1412,7 @@ Directives:
 `;
 
 export const createFinanceBertChatSession = (config: PaymentGatewayConfig): Chat => {
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history: [
             {
@@ -1472,7 +1490,7 @@ const questSchema = {
 
 export const generateQuest = async (details: {questType: string, setting: string, difficulty: string}): Promise<Quest> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${QUEST_PROMPT}\n\nGenerate a quest based on these details:\n${JSON.stringify(details, null, 2)}`,
             config: {
@@ -1481,7 +1499,8 @@ export const generateQuest = async (details: {questType: string, setting: string
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.title || !data.questGiver || !Array.isArray(data.steps)) {
@@ -1506,7 +1525,7 @@ Directives:
 `;
 
 export const createQuestBertChatSession = (quest: Quest): Chat => {
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history: [
             {
@@ -1561,7 +1580,7 @@ const dreamInterpretationSchema = {
 
 export const generateDreamInterpretation = async (dreamDescription: string): Promise<DreamInterpretation> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${DREAM_INTERPRETATION_PROMPT}\n\nInterpret this dream:\n"${dreamDescription}"`,
             config: {
@@ -1570,7 +1589,8 @@ export const generateDreamInterpretation = async (dreamDescription: string): Pro
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.title || !data.summary || !Array.isArray(data.symbols)) {
@@ -1595,8 +1615,8 @@ Directives:
 - If asked for something outside of dream analysis (e.g., medical advice, lottery numbers), politely decline and guide the conversation back to the dream.
 `;
 
-export const createDreamBertChatSession = (interpretation: DreamInterpretation): Chat => {
-    return ai.chats.create({
+export const createDreamBertChatSession = (_interpretation: DreamInterpretation): Chat => {
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         config: {
             systemInstruction: DREAMBERT_CHAT_SYSTEM_INSTRUCTION,
@@ -1663,7 +1683,7 @@ const contractAnalysisSchema = {
 
 export const analyzeContract = async (contractText: string): Promise<ContractAnalysis> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${CONTRACT_ANALYSIS_PROMPT}\n\nAnalyze this contract:\n"${contractText}"`,
             config: {
@@ -1672,7 +1692,8 @@ export const analyzeContract = async (contractText: string): Promise<ContractAna
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.documentType || !Array.isArray(data.parties) || !Array.isArray(data.keyClauses)) {
@@ -1705,7 +1726,7 @@ export const createContractBertChatSession = (contractText: string): Chat => {
             parts: [{ text: `Here is the contract I want to discuss:\n\n---\n\n${contractText}` }] 
         },
     ];
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history,
         config: {
@@ -1744,7 +1765,7 @@ const readmeContentSchema = {
 
 export const generateReadmeContent = async (details: { name: string; description: string; tech: string[] }): Promise<ReadmeContent> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${README_PROMPT}\n\nGenerate a README for this project:\n${JSON.stringify(details, null, 2)}`,
             config: {
@@ -1753,7 +1774,8 @@ export const generateReadmeContent = async (details: { name: string; description
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.projectName || !Array.isArray(data.badges) || !data.description) {
@@ -1778,7 +1800,7 @@ Directives:
 `;
 
 export const createGitBertChatSession = (readme: string): Chat => {
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history: [
             { role: 'user', parts: [{ text: `Here is the README.md file I'm working on:\n\n---\n\n${readme}` }] },
@@ -1838,7 +1860,7 @@ const launchAssetsSchema = {
 
 export const generateLaunchAssets = async (details: { name: string; pitch: string; audience: string }): Promise<LaunchAssets> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${LAUNCH_ASSETS_PROMPT}\n\nGenerate launch assets for this product:\n${JSON.stringify(details, null, 2)}`,
             config: {
@@ -1847,7 +1869,8 @@ export const generateLaunchAssets = async (details: { name: string; pitch: strin
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
 
         if (!data.productName || !data.emailAnnouncement || !Array.isArray(data.socialPosts)) {
@@ -1871,7 +1894,7 @@ Directives:
 `;
 
 export const createLaunchBertChatSession = (assets: LaunchAssets): Chat => {
-    return ai.chats.create({
+    return getAI().chats.create({
         model: 'gemini-2.5-flash',
         history: [
             { role: 'user', parts: [{ text: `I'm reviewing the launch kit for ${assets.productName}.` }] },
@@ -1905,7 +1928,7 @@ const artConceptSchema = {
 
 export const generateArtConcept = async (idea: string): Promise<ArtConcept> => {
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: `${ART_CONCEPT_PROMPT}\n\nFlesh out this idea:\n"${idea}"`,
             config: {
@@ -1914,7 +1937,8 @@ export const generateArtConcept = async (idea: string): Promise<ArtConcept> => {
             },
         });
         
-        const jsonString = response.text.trim();
+        const jsonString = response.text?.trim();
+        if (!jsonString) throw new Error('Empty response from Gemini.');
         const data = JSON.parse(jsonString);
         if (!data.title || !data.imagePrompt) {
              throw new Error("Invalid data structure received from API for art concept.");
@@ -1928,7 +1952,7 @@ export const generateArtConcept = async (idea: string): Promise<ArtConcept> => {
 
 export const generateArtImage = async (prompt: string): Promise<string> => {
     try {
-        const response = await ai.models.generateImages({
+        const response = await getAI().models.generateImages({
             model: 'imagen-3.0-generate-002',
             prompt: prompt,
             config: {
@@ -1938,7 +1962,8 @@ export const generateArtImage = async (prompt: string): Promise<string> => {
             },
         });
         
-        const base64ImageBytes: string = response.generatedImages[0].image.imageBytes;
+        const base64ImageBytes = response.generatedImages?.[0]?.image?.imageBytes;
+        if (!base64ImageBytes) throw new Error('Gemini did not return an image.');
         return base64ImageBytes;
     } catch (error) {
         console.error("Error generating image:", error);
@@ -1954,7 +1979,7 @@ export const getNewsSummaryWithGrounding = async (query: string): Promise<NewsSu
     }
     
     try {
-        const response = await ai.models.generateContent({
+        const response = await getAI().models.generateContent({
             model: "gemini-2.5-flash",
             contents: query,
             config: {
@@ -1963,6 +1988,7 @@ export const getNewsSummaryWithGrounding = async (query: string): Promise<NewsSu
         });
 
         const summary = response.text;
+        if (!summary) throw new Error('Gemini did not return a summary.');
         const sources = response.candidates?.[0]?.groundingMetadata?.groundingChunks as GroundingChunk[] || [];
 
         return { summary, sources };
