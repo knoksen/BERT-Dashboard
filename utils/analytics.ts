@@ -231,7 +231,7 @@ class AnalyticsService {
 
     // Set opt-out flag
     const disableStr = `ga-disable-${this.config.measurementId}`;
-    (window as Window & Record<string, boolean>)[disableStr] = true;
+    (window as unknown as Window & Record<string, boolean>)[disableStr] = true;
 
     this.initialized = false;
     this.queue = [];
