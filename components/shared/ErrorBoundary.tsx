@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { errorTracking } from '../../utils/errorTracking';
 
 interface ErrorBoundaryProps {
