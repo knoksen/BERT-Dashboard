@@ -26,7 +26,9 @@
     "electron:build:portable": "npm run build:electron && electron-builder --win portable",
     "postinstall": "electron-builder install-app-deps",
     "test:electron": "node scripts/verify-electron-startup.cjs",
-    "build:electron": "npm run test:electron && vite build --base ./"
+    "build:electron": "npm run test:electron && vite build --base ./",
+    "electron:package:win": "electron-builder --win nsis --x64 --publish never",
+    "electron:smoke:win": "powershell -NoProfile -File scripts/windows/smoke-desktop.ps1"
   },
   "dependencies": {
     "@google/genai": "^1.11.0",
@@ -40,6 +42,8 @@
     "@testing-library/react": "^16.0.1",
     "@testing-library/user-event": "^14.5.2",
     "@types/node": "^22.14.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.8.1",
     "@typescript-eslint/parser": "^8.8.1",
     "@vitejs/plugin-react": "^6.0.2",
