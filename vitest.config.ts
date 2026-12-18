@@ -17,13 +17,8 @@ export default defineConfig({
     include: ['**/__tests__/**/*.test.{ts,tsx}'],
     testTimeout: 30000,
     hookTimeout: 30000,
-    poolOptions: {
-      threads: {
-        maxThreads: 2,
-        minThreads: 1,
-        singleThread: true
-      }
-    },
+    pool: 'threads',
+    maxWorkers: 1,
     coverage: {
       provider: 'v8',
       reportsDirectory: 'coverage',
