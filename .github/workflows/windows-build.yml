@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -48,14 +52,20 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Install locked dependencies
-        run: npm ci --legacy-peer-deps
-      - name: Build Electron renderer and test entry module
-        run: npm run build:electron
-      - name: Package Windows x64 installer
-        run: npm run electron:package:win
-      - name: Launch the actual packaged executable
-        run: npm run electron:smoke:win
+      - name: Build and smoke-test Windows portable app
+        shell: pwsh
+        run: ./scripts/windows/build-desktop.ps1
+      - name: Upload tested portable ZIP before installer packaging
+        uses: actions/upload-artifact@v4
+        with:
+          name: electron-portable-windows-x64
+          path: |
+            release/BERT-Dashboard-windows-x64.zip
+            release/PORTABLE-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+      - name: Package Windows x64 NSIS installer from verified app
+        run: npx --no-install electron-builder --win nsis --x64 --prepackaged release/win-unpacked --publish never
       - name: Verify installer and write SHA-256 checksum
         shell: pwsh
         run: |
@@ -87,9 +97,15 @@ jobs:
         with:
           name: electron-installers-windows
           path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: electron-portable-windows-x64
+          path: release
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             release/*.exe
             release/SHA256SUMS.txt
+            release/BERT-Dashboard-windows-x64.zip
+            release/PORTABLE-SHA256SUMS.txt
           fail_on_unmatched_files: true
